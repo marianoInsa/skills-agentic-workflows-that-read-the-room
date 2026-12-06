@@ -1,4 +1,7 @@
 {
   "task.allowAutomaticTasks": "on",
-  "terminal.integrated.defaultLocation": "editor"
+  "terminal.integrated.defaultLocation": "editor",
+  "github.copilot.enable": {
+    "markdown": true
+  }
 }
