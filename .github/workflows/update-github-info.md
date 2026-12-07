@@ -11,7 +11,8 @@ permissions:
 engine:
   id: copilot
   copilot-sdk: true
-  model: gpt-4.1
+  model: gpt-5.6-luna
+  fallback-models: [gpt-5.3-codex, mai-code-2-flash]
 strict: true
 network:
   allowed:
