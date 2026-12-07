@@ -67,3 +67,11 @@ jobs:
           jq -r 'if .token then "token_received" else (.message // "unknown") end' /tmp/copilot-token.json 2>/dev/null || true
           login=$(curl -sS -H "Authorization: Bearer $COPILOT_GITHUB_TOKEN" https://api.github.com/user | jq -r '.login // .message')
           echo "user=$login"
+      - name: Identify auto model
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          set +e
+          copilot -p "Reply with exactly OK." --model auto --log-level all --allow-all-tools --no-ask-user --trust-folder > /tmp/auto.log 2>&1
+          echo "exit=$?"
+          grep -iE 'model|endpoint|api\.' /tmp/auto.log | head -80
