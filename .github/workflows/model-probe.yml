@@ -41,3 +41,29 @@ jobs:
             fi
           done
           echo "successes=$successes"
+      - name: Probe default and auto model
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          set +e
+          for m in default auto; do
+            echo "=== model: $m ==="
+            if [ "$m" = "auto" ]; then
+              out=$(timeout 120 copilot -p "Reply with exactly OK and nothing else." --model auto --allow-all-tools --no-ask-user --trust-folder 2>&1)
+            else
+              out=$(timeout 120 copilot -p "Reply with exactly OK and nothing else." --allow-all-tools --no-ask-user --trust-folder 2>&1)
+            fi
+            echo "exit=$?"
+            printf '%s\n' "$out" | head -c 800
+            echo
+          done
+      - name: Check Copilot token
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          set +e
+          code=$(curl -sS -o /tmp/copilot-token.json -w '%{http_code}' -H "Authorization: Bearer $COPILOT_GITHUB_TOKEN" https://api.github.com/copilot_internal/v2/token)
+          echo "token_endpoint_status=$code"
+          jq -r 'if .token then "token_received" else (.message // "unknown") end' /tmp/copilot-token.json 2>/dev/null || true
+          login=$(curl -sS -H "Authorization: Bearer $COPILOT_GITHUB_TOKEN" https://api.github.com/user | jq -r '.login // .message')
+          echo "user=$login"
