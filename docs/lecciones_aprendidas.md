@@ -55,6 +55,18 @@ Las opciones reales son:
 - Ejecutar el CLI de Copilot en local y abrir el pull request a mano. Esto enseña el comportamiento del agente, pero no ejecuta el workflow en Actions.
 - Esperar a que GitHub habilite el modo automático en agentic workflows. No hay fecha.
 
+### Prueba con Gemini gratuito
+
+Probé el motor Gemini con una API key gratuita de Google AI Studio. La clave y la configuración funcionaron, pero el free tier no alcanza:
+
+- `gemini-3.8-flash` tiene 20 requests por día; el agente los agotó y recibió 429.
+- `gemini-3.5-flash-lite` tiene 5 requests por minuto; el agente entró en reintentos y terminó en timeout sin PR.
+- También hubo 503 por capacidad temporal.
+
+Threat detection no usa Gemini aunque se configure; cae a Copilot. Para la prueba hubo que desactivarlo.
+
+Conclusión: Gemini gratis no es una alternativa viable para este workflow. Para usarlo hace falta una cuota mayor, normalmente paga.
+
 No se debe cambiar el identificador de integración ni falsear cabeceras para saltar el filtro de modelos. Viola las políticas de uso y no resuelve el problema.
 
 ## Para recordar
