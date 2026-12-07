@@ -11,6 +11,7 @@ permissions:
 engine:
   id: copilot
   copilot-sdk: true
+  model: gpt-4.1
 strict: true
 network:
   allowed:
