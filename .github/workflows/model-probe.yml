@@ -29,9 +29,9 @@ jobs:
         run: |
           set +e
           successes=0
-          for m in claude-sonnet-5.5 claude-sonnet-5 claude-fable-5.1 claude-fable-5 kimi-k3; do
+          for m in claude-sonnet-5.5 claude-sonnet-5 claude-fable-5.1 claude-fable-5 claude-opus-5.5 claude-opus-5 claude-opus-4.8 claude-opus-4.8-fast; do
             echo "=== $m ==="
-            out=$(timeout 120 copilot -p "Reply with exactly OK and nothing else." --model "$m" --allow-all-tools --no-ask-user --trust-folder "$GITHUB_WORKSPACE" 2>&1)
+            out=$(timeout 120 copilot -p "Reply with exactly OK and nothing else." --model "$m" --allow-all-tools --no-ask-user --trust-folder 2>&1)
             code=$?
             echo "exit=$code"
             printf '%s\n' "$out" | head -c 800
