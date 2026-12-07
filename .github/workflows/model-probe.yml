@@ -1,0 +1,42 @@
+name: model-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot@1.0.103
+      - name: List configured models
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          copilot help config | grep -A 8 '`model`' || true
+      - name: Probe supported models
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          set +e
+          successes=0
+          for m in claude-sonnet-5.5 claude-sonnet-5 claude-fable-5.1 claude-fable-5 kimi-k3; do
+            echo "=== $m ==="
+            out=$(timeout 120 copilot -p "Reply with exactly OK and nothing else." --model "$m" --allow-all-tools --no-ask-user --trust-folder "$GITHUB_WORKSPACE" 2>&1)
+            code=$?
+            echo "exit=$code"
+            printf '%s\n' "$out" | head -c 800
+            echo
+            if [ "$code" -eq 0 ]; then
+              successes=$((successes + 1))
+            fi
+          done
+          echo "successes=$successes"
