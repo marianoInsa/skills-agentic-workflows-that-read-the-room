@@ -11,7 +11,6 @@ permissions:
 engine:
   id: copilot
   copilot-sdk: true
-  model: mai-code-2-flash
 strict: true
 network:
   allowed:
